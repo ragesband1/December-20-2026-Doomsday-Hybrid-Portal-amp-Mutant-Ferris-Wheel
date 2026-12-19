@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doomsday Hybrid Portal &amp; Mutant Ferris Wheel</title>
+
+  <!-- Fonts: Inter + Orbitron + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5 CSS (CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Tailwind CSS (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Orbitron', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            doom: '#10b981',
+            cyber: '#22d3ee',
+            mutant: '#d946ef',
+            ember: '#f97316',
+            void: '#05070d',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-void: #05070d;
+      --bg-panel: rgba(11, 16, 29, 0.78);
+      --neon-emerald: #10b981;
+      --neon-cyan: #22d3ee;
+      --neon-magenta: #d946ef;
+      --neon-amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-void);
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Ambient Cyber Grid & Aurora Backdrop */
+    .cyber-grid {
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(16, 185, 129, 0.14), transparent 45%),
+        radial-gradient(circle at 82% 20%, rgba(217, 70, 239, 0.15), transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(34, 211, 238, 0.12), transparent 50%),
+        linear-gradient(to right, rgba(34, 211, 238, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(16, 185, 129, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    /* 2s - 5s ease glow hover transitions */
+    .glow-hover-2s {
+      transition: transform 0.35s ease, box-shadow 2s ease, border-color 2s ease, filter 2s ease;
+    }
+    .glow-hover-2s:hover {
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.45), 0 0 64px rgba(34, 211, 238, 0.22);
+      border-color: rgba(34, 211, 238, 0.75);
+    }
+
+    .glow-hover-4s {
+      transition: transform 0.4s ease, box-shadow 4s ease, border-color 4s ease, background-color 2s ease;
+    }
+    .glow-hover-4s:hover {
+      box-shadow: 0 0 38px rgba(217, 70, 239, 0.42), 0 0 80px rgba(16, 185, 129, 0.25);
+      border-color: rgba(217, 70, 239, 0.8);
+    }
+
+    .glow-hover-5s {
+      transition: transform 0.4s ease, box-shadow 5s ease, border-color 5s ease;
+    }
+    .glow-hover-5s:hover {
+      box-shadow: 0 0 46px rgba(34, 211, 238, 0.5), 0 0 96px rgba(245, 158, 11, 0.22);
+      border-color: rgba(245, 158, 11, 0.75);
+    }
+
+    /* Glassmorphism panels */
+    .glass-panel {
+      background: var(--bg-panel);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 1rem;
+    }
+
+    /* Mutant Ferris Wheel 3D Stage */
+    .wheel-stage {
+      position: relative;
+      width: 100%;
+      height: 540px;
+      perspective: 1400px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      touch-action: pan-y;
+      overflow: hidden;
+    }
+
+    @media (max-width: 768px) {
+      .wheel-stage {
+        height: 460px;
+      }
+    }
+
+    .wheel-ring {
+      position: absolute;
+      width: 390px;
+      height: 390px;
+      border-radius: 9999px;
+      border: 2px dashed rgba(16, 185, 129, 0.45);
+      box-shadow:
+        inset 0 0 50px rgba(34, 211, 238, 0.14),
+        0 0 50px rgba(217, 70, 239, 0.18);
+      pointer-events: none;
+      transition: transform 0.2s linear;
+    }
+
+    .wheel-ring::before {
+      content: "";
+      position: absolute;
+      inset: 28px;
+      border-radius: 9999px;
+      border: 1px solid rgba(217, 70, 239, 0.35);
+    }
+
+    @media (max-width: 640px) {
+      .wheel-ring {
+        width: 250px;
+        height: 250px;
+      }
+    }
+
+    .wheel-hub {
+      position: absolute;
+      width: 96px;
+      height: 96px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.35), rgba(5, 7, 13, 0.95));
+      border: 2px solid rgba(34, 211, 238, 0.7);
+      box-shadow: 0 0 32px rgba(16, 185, 129, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .wheel-spoke {
+      position: absolute;
+      width: 2px;
+      height: 195px;
+      bottom: 50%;
+      left: 50%;
+      transform-origin: bottom center;
+      background: linear-gradient(to top, rgba(34, 211, 238, 0.65), rgba(217, 70, 239, 0.12));
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .ferris-card {
+      position: absolute;
+      width: 248px;
+      border-radius: 1rem;
+      padding: 1rem;
+      background: rgba(9, 14, 26, 0.92);
+      border: 1px solid rgba(34, 211, 238, 0.38);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
+      transition: box-shadow 2.5s ease, border-color 2.5s ease;
+      cursor: pointer;
+      will-change: transform, opacity;
+    }
+
+    @media (max-width: 640px) {
+      .ferris-card {
+        width: 196px;
+        padding: 0.75rem;
+      }
+    }
+
+    .ferris-card.is-front {
+      border-color: rgba(16, 185, 129, 0.95);
+      box-shadow: 0 0 36px rgba(16, 185, 129, 0.42), 0 0 70px rgba(217, 70, 239, 0.25);
+    }
+
+    /* Fireworks / Aurora / Lightning FX Canvas */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9990;
+    }
+
+    /* Floating Popup Browser Mini-Controller */
+    .mini-browser-dock {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      width: min(420px, calc(100vw - 2rem));
+      z-index: 9500;
+      border-radius: 1rem;
+      background: rgba(7, 11, 22, 0.96);
+      border: 1px solid rgba(217, 70, 239, 0.65);
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.78), 0 0 32px rgba(217, 70, 239, 0.25);
+      backdrop-filter: blur(18px);
+    }
+
+    /* Custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070b14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(34, 211, 238, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(16, 185, 129, 0.65);
+    }
+  </style>
+</head>
+<body class="cyber-grid text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Fullscreen Click-Outside Fireworks ('Lusis'), Lightning & Aurora Canvas -->
+  <canvas id="fxCanvas"></canvas>
+
+  <!-- Top Navigation / Status Bar -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#05070d]/85 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 via-cyan-400 to-fuchsia-500 p-[2px]">
+          <div class="w-full h-full rounded-[10px] bg-[#070b14] flex items-center justify-center font-display font-black text-emerald-300 text-sm">
+            DV
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display font-extrabold tracking-wider text-sm sm:text-base text-white">DOOMSDAY HYBRID PORTAL</span>
+            <span class="badge rounded-pill text-bg-success bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[11px]">MUTANT v2.6</span>
+          </div>
+          <p class="text-xs text-slate-400 mb-0">Conditional Iframe-to-Popup Routing • Tagalog / English</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnMusicToggle" type="button" class="btn btn-sm rounded-pill px-3 py-1.5 border border-cyan-400/50 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 font-mono text-xs glow-hover-2s">
+          ♪ Synth Music: OFF
+        </button>
+        <button id="btnTestFx" type="button" class="btn btn-sm rounded-pill px-3 py-1.5 border border-fuchsia-400/50 bg-fuchsia-500/10 text-fuchsia-200 hover:bg-fuchsia-500/25 font-mono text-xs glow-hover-4s">
+          ✦ Lusis &amp; Lightning
+        </button>
+        <button id="btnOpenVault" type="button" class="btn btn-sm rounded-pill px-3 py-1.5 border border-amber-400/50 bg-amber-500/10 text-amber-200 hover:bg-amber-500/25 font-mono text-xs glow-hover-5s">
+          ♻ Vault (<span id="trashCountBadge">0</span>)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="relative pt-10 pb-12 px-4">
+    <div class="max-w-7xl mx-auto">
+      <div class="glass-panel p-6 sm:p-10 glow-hover-4s relative overflow-hidden">
+        <div class="row g-4 align-items-center">
+          <div class="col-lg-7">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-mono mb-4">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              HYBRID PORTAL MODE ACTIVE • NO "REFUSED TO CONNECT"
+            </div>
+            <h1 class="font-display font-black text-3xl sm:text-5xl lg:text-6xl leading-tight tracking-tight text-white mb-4">
+              AVENGERS: <span class="bg-gradient-to-r from-emerald-400 via-cyan-300 to-fuchsia-400 bg-clip-text text-transparent">DOOMSDAY</span> MUTANT PORTAL
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-5 max-w-2xl">
+              Kapag <strong>GitHub Pages</strong> (<code class="text-emerald-300">github.io</code>) ang link, bubukas ito sa loob ng <strong>In-Page Iframe Portal</strong>.
+              Kapag <strong>Base44, NimbleFox, Lovable</strong>, o iba pang external site na may <code class="text-fuchsia-300">X-Frame-Options</code> / <code class="text-cyan-300">frame-ancestors</code>, automatic itong magbubukas sa <strong>Floating Popup Browser Window</strong> (<code class="text-amber-300">window.open()</code>) habang active pa rin ang Portal Control Card, Mixed Asian AI Voice, Aura SFX, at Click-Outside Fireworks.
+            </p>
+
+            <div class="flex flex-wrap gap-3">
+              <button id="btnSpinHero" type="button" class="btn rounded-xl px-4 py-2.5 font-semibold text-sm bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 border-0 glow-hover-2s">
+                🎡 Spin Mutant Wheel
+              </button>
+              <button id="btnVoiceGreet" type="button" class="btn rounded-xl px-4 py-2.5 font-semibold text-sm bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/50 glow-hover-4s">
+                🎙️ Speak Doomsday Briefing
+              </button>
+              <a href="#lessons-guide" class="btn rounded-xl px-4 py-2.5 font-semibold text-sm bg-slate-800/80 text-slate-200 border border-slate-600/60 glow-hover-5s">
+                📘 Lesson Names &amp; Guide
+              </a>
+            </div>
+          </div>
+
+          <div class="col-lg-5">
+            <!-- Hybrid Routing Diagnostic Card -->
+            <div class="rounded-2xl bg-[#070b14]/90 border border-cyan-400/35 p-5 glow-hover-2s">
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-xs uppercase tracking-widest text-cyan-300">Routing Policy Engine</span>
+                <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">SAFE MODE</span>
+              </div>
+              <div class="space-y-2.5 text-xs font-mono">
+                <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between">
+                  <span class="text-emerald-200">*.github.io (ragesband1/2)</span>
+                  <span class="text-emerald-400 font-bold">IFRAME</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-fuchsia-500/10 border border-fuchsia-500/30 flex items-center justify-between">
+                  <span class="text-fuchsia-200">Base44 / NimbleFox / Lovable</span>
+                  <span class="text-fuchsia-400 font-bold">POPUP</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between">
+                  <span class="text-amber-200">Soft-Delete &amp; Vault</span>
+                  <span class="text-amber-400 font-bold">RESTORABLE</span>
+                </div>
+              </div>
+              <div id="statusToast" class="mt-3 text-xs text-slate-300 bg-slate-900/90 border border-slate-700/70 rounded-xl px-3 py-2 font-mono">
+                Ready: Click any wheel card or test Hybrid Routing.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MUTANT FERRIS WHEEL 3D CAROUSEL SECTION -->
+  <section class="py-6 px-4">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-4">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-fuchsia-400">3D Mutant Carousel</span>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1">Ferris Wheel Portal Ring</h2>
+          <p class="text-slate-400 text-sm mb-0">Drag, swipe, or click controls to rotate. Click the front/focused pod to launch via Hybrid Portal Mode.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnWheelPrev" type="button" class="btn btn-sm rounded-xl px-3 py-2 bg-slate-900 text-cyan-200 border border-cyan-400/40 glow-hover-2s">← Prev</button>
+          <button id="btnWheelAuto" type="button" class="btn btn-sm rounded-xl px-3 py-2 bg-emerald-500/20 text-emerald-200 border border-emerald-400/50 glow-hover-2s">Auto-Orbit: ON</button>
+          <button id="btnWheelNext" type="button" class="btn btn-sm rounded-xl px-3 py-2 bg-slate-900 text-cyan-200 border border-cyan-400/40 glow-hover-2s">Next →</button>
+        </div>
+      </div>
+
+      <div class="glass-panel p-2 sm:p-4 glow-hover-5s">
+        <div id="wheelStage" class="wheel-stage" aria-label="Mutant Ferris Wheel 3D Carousel">
+          <div id="wheelRing" class="wheel-ring"></div>
+          <div id="wheelSpokes"></div>
+          <div class="wheel-hub">
+            <span class="font-display font-black text-xs text-emerald-300">DOOM</span>
+            <span id="wheelAngleLabel" class="font-mono text-[10px] text-cyan-300">0°</span>
+          </div>
+          <div id="wheelCards"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADD PORTAL LINK + AI VOICE STUDIO + SFX CONTROLS -->
+  <section class="py-8 px-4">
+    <div class="max-w-7xl mx-auto row g-4">
+      <!-- Add Portal Link Form -->
+      <div class="col-lg-6">
+        <div class="glass-panel p-6 h-full glow-hover-2s">
+          <h3 class="font-display font-bold text-lg text-white mb-1">Add Portal Node to Ferris Wheel</h3>
+          <p class="text-xs text-slate-400 mb-4">Saved offline in <code class="text-cyan-300">localStorage</code> with real-time timestamps. Soft-deleted links stay in the Vault for permanent retrieval.</p>
+          <form id="addPortalForm" class="row g-3">
+            <div class="col-sm-6">
+              <label class="form-label text-xs text-slate-300">Portal Name</label>
+              <input id="inputTitle" type="text" required placeholder="e.g. Base44 Ops" class="form-control bg-slate-950/80 text-white border-slate-700 rounded-xl text-sm" />
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label text-xs text-slate-300">Mutant / Doomsday Tag</label>
+              <input id="inputTag" type="text" placeholder="e.g. Doom Core" class="form-control bg-slate-950/80 text-white border-slate-700 rounded-xl text-sm" />
+            </div>
+            <div class="col-12">
+              <label class="form-label text-xs text-slate-300">URL (github.io → Iframe, others → Popup)</label>
+              <input id="inputUrl" type="url" required placeholder="https://ragesband1.github.io/..." class="form-control bg-slate-950/80 text-white border-slate-700 rounded-xl text-sm" />
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label text-xs text-slate-300">Routing Override</label>
+              <select id="inputMode" class="form-select bg-slate-950/80 text-white border-slate-700 rounded-xl text-sm">
+                <option value="auto">Auto Hybrid (Recommended)</option>
+                <option value="iframe">Force In-Page Iframe</option>
+                <option value="popup">Force Floating Popup</option>
+              </select>
+            </div>
+            <div class="col-sm-6 d-flex align-items-end">
+              <button type="submit" class="btn w-100 rounded-xl py-2.5 font-semibold text-sm bg-gradient-to-r from-emerald-400 to-fuchsia-500 text-slate-950 border-0 glow-hover-4s">
+                + Launch Into Wheel
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Mixed Asian Doomsday Avengers AI Voice Studio -->
+      <div class="col-lg-6">
+        <div class="glass-panel p-6 h-full glow-hover-4s">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="font-display font-bold text-lg text-white mb-0">Mixed Asian Doomsday AI Voice</h3>
+            <span id="voiceSupportBadge" class="font-mono text-[11px] px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300">Web Speech API</span>
+          </div>
+          <p class="text-xs text-slate-400 mb-3">Multi-persona synthesis with aura SFX &amp; Tagalog/English Doomsday Avengers presets.</p>
+
+          <div class="row g-2 mb-3">
+            <div class="col-sm-6">
+              <label class="form-label text-xs text-slate-300 mb-1">Persona Preset</label>
+              <select id="voicePersona" class="form-select bg-slate-950/80 text-white border-slate-700 rounded-xl text-xs">
+                <option value="doom-tokyo">Doom Sovereign (JP/EN Deep)</option>
+                <option value="valkyrie-seoul">Valkyrie Protocol (KR/EN Crisp)</option>
+                <option value="manila-oracle">Manila Bastion (TL/EN Warm)</option>
+                <option value="shang-nexus">Nexus Strategist (ZH/EN Calm)</option>
+              </select>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label text-xs text-slate-300 mb-1">System Voice Match</label>
+              <select id="voiceSelect" class="form-select bg-slate-950/80 text-white border-slate-700 rounded-xl text-xs"></select>
+            </div>
+          </div>
+
+          <textarea id="voiceText" rows="2" class="form-control bg-slate-950/80 text-white border-slate-700 rounded-xl text-xs mb-3">Babala Avengers: Hybrid Portal active. GitHub Pages loads in-frame; Base44 at NimbleFox open in Floating Popup without Refused to connect.</textarea>
+
+          <div class="flex flex-wrap gap-2">
+            <button id="btnSpeakVoice" type="button" class="btn btn-sm rounded-xl px-3 py-2 bg-emerald-500 text-slate-950 font-semibold text-xs glow-hover-2s">▶ Speak + Aura SFX</button>
+            <button id="btnStopVoice" type="button" class="btn btn-sm rounded-xl px-3 py-2 bg-slate-800 text-slate-200 border border-slate-600 text-xs">■ Stop</button>
+            <button id="btnSfxPortal" type="button" class="btn btn-sm rounded-xl px-3 py-2 bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 text-xs">⚡ Portal SFX</button>
+            <button id="btnSfxDoom" type="button" class="btn btn-sm rounded-xl px-3 py-2 bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/40 text-xs">☢ Doom Bass SFX</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACTIVE PORTAL DIRECTORY CARDS (SOFT DELETE -> VAULT) -->
+  <section class="py-6 px-4">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-white mb-0">Active Portal Nodes</h2>
+          <p class="text-xs text-slate-400 mb-0">Deleting moves a node to the <strong>Trash / Vault</strong> (temporary soft-delete). You can permanently retrieve it anytime.</p>
+        </div>
+        <div class="font-mono text-xs text-emerald-300">Active Count: <span id="activeCountLabel">0</span></div>
+      </div>
+      <div id="activeCardsGrid" class="row g-4"></div>
+    </div>
+  </section>
+
+  <!-- LESSONS, AI TOOLS & INSTRUCTIONS SECTION -->
+  <section id="lessons-guide" class="py-10 px-4">
+    <div class="max-w-7xl mx-auto space-y-6">
+      <div class="glass-panel p-6 sm:p-8 glow-hover-5s">
+        <span class="font-mono text-xs uppercase tracking-widest text-amber-300">Curriculum &amp; Architecture</span>
+        <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1 mb-4">Buong Tawag sa mga Natutunan &amp; Instructions</h2>
+
+        <div class="row g-4 text-sm">
+          <div class="col-md-6">
+            <div class="p-4 rounded-2xl bg-slate-950/75 border border-cyan-400/30 h-full">
+              <h3 class="font-display font-bold text-cyan-300 text-base mb-2">1. Pangalan ng mga Lessons</h3>
+              <ul class="space-y-2 text-slate-300 mb-0">
+                <li><strong>Cross-Origin Framing &amp; Clickjacking Defense:</strong> <code class="text-emerald-300">X-Frame-Options</code> at <code class="text-emerald-300">CSP frame-ancestors</code>.</li>
+                <li><strong>Conditional Iframe-to-Popup Routing (Hybrid Portal Mode):</strong> Automatic routing between in-page <code class="text-cyan-300">&lt;iframe&gt;</code> and <code class="text-fuchsia-300">window.open()</code>.</li>
+                <li><strong>Spatial 3D Ferris Wheel Carousel:</strong> Trigonometric orbit cards with drag/swipe &amp; focus depth.</li>
+                <li><strong>Multi-Persona Web Speech &amp; Procedural Web Audio:</strong> Offline synth music, aura SFX, and AI voice presets.</li>
+                <li><strong>Soft-Delete Tombstone &amp; Vault Retrieval Pattern:</strong> Non-destructive deletion with audit logs and permanent restore.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-4 rounded-2xl bg-slate-950/75 border border-fuchsia-400/30 h-full">
+              <h3 class="font-display font-bold text-fuchsia-300 text-base mb-2">2. Paano Gamitin (Step-by-Step)</h3>
+              <ol class="space-y-2 text-slate-300 mb-0">
+                <li><strong>Spin &amp; Launch:</strong> I-drag ang Ferris Wheel o pindutin ang <em>Next/Prev</em>, tapos i-click ang card para mag-route.</li>
+                <li><strong>Popup Blocked?</strong> Payagan ang popups sa browser para sa Base44/NimbleFox/Lovable; mananatiling active ang Mini-Browser Dock.</li>
+                <li><strong>Voice &amp; Music:</strong> Piliin ang Mixed Asian AI persona at i-toggle ang Synth Music o Lusis fireworks.</li>
+                <li><strong>Safe Delete &amp; Retrieve:</strong> Kapag nag-delete ka ng link, pupunta ito sa <strong>Vault</strong>. Buksan ang Vault at i-click ang <strong>Permanent Retrieve</strong> para ibalik sa dati.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- IN-PAGE IFRAME PORTAL MODAL (For GitHub Pages / Allowed Domains) -->
+  <div id="iframeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-6">
+    <div class="w-full max-w-6xl h-[85vh] rounded-2xl bg-[#070b14] border border-emerald-400/60 shadow-2xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-950/90">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span id="iframeModalTitle" class="font-display font-bold text-sm text-white truncate">In-Page Portal</span>
+          <span id="iframeModalUrl" class="font-mono text-xs text-emerald-300 truncate hidden sm:inline"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnIframeToPopup" type="button" class="btn btn-sm rounded-lg bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/40 text-xs">Open Popup</button>
+          <button id="btnCloseIframeModal" type="button" class="btn btn-sm rounded-lg bg-slate-800 text-slate-200 border border-slate-600 text-xs">✕ Close</button>
+        </div>
+      </div>
+      <iframe id="portalIframe" src="about:blank" class="w-full flex-1 border-0 bg-white" title="Hybrid Portal Iframe"></iframe>
+    </div>
+  </div>
+
+  <!-- FLOATING POPUP BROWSER WINDOW / MINI-CONTROLLER -->
+  <div id="miniBrowserDock" class="mini-browser-dock hidden">
+    <div class="flex items-center justify-between px-3.5 py-2.5 border-b border-fuchsia-500/30 bg-fuchsia-950/30 rounded-t-2xl">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-fuchsia-400 animate-ping"></span>
+        <span class="font-display font-bold text-xs text-fuchsia-200 truncate">Floating Popup Controller</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btnRefocusPopup" type="button" class="btn btn-sm py-0.5 px-2 rounded bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/40 text-[11px]">Focus</button>
+        <button id="btnHideDock" type="button" class="btn btn-sm py-0.5 px-2 rounded bg-slate-800 text-slate-300 text-[11px]">✕</button>
+      </div>
+    </div>
+    <div class="p-3.5 space-y-2.5 text-xs">
+      <div class="font-semibold text-white truncate" id="dockTitle">No active popup</div>
+      <div class="font-mono text-[11px] text-cyan-300 truncate" id="dockUrl">—</div>
+      <div id="dockNotice" class="text-[11px] text-amber-200 bg-amber-500/10 border border-amber-400/30 rounded-lg p-2">
+        External site routed via <code>window.open()</code> to bypass <code>X-Frame-Options</code> / <code>frame-ancestors</code>.
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnDockSpeak" type="button" class="btn btn-sm flex-1 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 text-xs">🎙️ AI Voice</button>
+        <button id="btnDockFireworks" type="button" class="btn btn-sm flex-1 rounded-lg bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 text-xs">✦ Lusis FX</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VAULT / TRASH MODAL (SOFT-DELETE + PERMANENT RETRIEVE + AUDIT LOG) -->
+  <div id="vaultModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-6">
+    <div class="w-full max-w-4xl max-h-[88vh] rounded-2xl bg-[#070b14] border border-amber-400/50 shadow-2xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800 bg-slate-950/90">
+        <div>
+          <h3 class="font-display font-bold text-base text-amber-300 mb-0">♻ Trash / Vault — Permanent Retrieve &amp; Audit Log</h3>
+          <p class="text-xs text-slate-400 mb-0">Soft-deleted links stay preserved here. Click <strong>Permanent Retrieve</strong> to restore back to Active Nodes &amp; Ferris Wheel.</p>
+        </div>
+        <button id="btnCloseVault" type="button" class="btn btn-sm rounded-lg bg-slate-800 text-slate-200 border border-slate-600 text-xs">✕ Close</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5">
+        <div>
+          <h4 class="font-mono text-xs uppercase tracking-wider text-amber-300 mb-2">Deleted / Archived Nodes</h4>
+          <div id="vaultList" class="space-y-2.5"></div>
+        </div>
+
+        <div>
+          <h4 class="font-mono text-xs uppercase tracking-wider text-cyan-300 mb-2">Audit Trail (Real-Time Timestamps)</h4>
+          <div id="auditLogList" class="space-y-1.5 font-mono text-xs max-h-48 overflow-y-auto bg-slate-950/70 p-3 rounded-xl border border-slate-800"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. STORAGE KEYS & DEFAULT SEED DATA (Offline Persistence + Vault)
+      // =========================================================================
+      const STORAGE_KEY_ACTIVE = 'doomsday_portal_active_v1';
+      const STORAGE_KEY_VAULT = 'doomsday_portal_vault_v1';
+      const STORAGE_KEY_AUDIT = 'doomsday_portal_audit_v1';
+
+      const DEFAULT_NODES = [
+        {
+          id: 'node-gh-1',
+          title: 'RagesBand 1 Hub',
+          tag: 'GitHub Pages • Doom Core',
+          url: 'https://ragesband1.github.io/',
+          mode: 'auto',
+          createdAt: new Date().toISOString(),
+        },
+        {
+          id: 'node-gh-2',
+          title: 'RagesBand 2 Sector',
+          tag: 'GitHub Pages • Mutant Lab',
+          url: 'https://ragesband2.github.io/',
+          mode: 'auto',
+          createdAt: new Date().toISOString(),
+        },
+        {
+          id: 'node-base44',
+          title: 'Base44 Command',
+          tag: 'External • Popup Routing',
+          url: 'https://base44.com',
+          mode: 'auto',
+          createdAt: new Date().toISOString(),
+        },
+        {
+          id: 'node-nimblefox',
+          title: 'NimbleFox Matrix',
+          tag: 'External • Popup Routing',
+          url: 'https://nimblefox.ai',
+          mode: 'auto',
+          createdAt: new Date().toISOString(),
+        },
+        {
+          id: 'node-lovable',
+          title: 'Lovable Forge',
+          tag: 'External • Popup Routing',
+          url: 'https://lovable.dev',
+          mode: 'auto',
+          createdAt: new Date().toISOString(),
+        },
+        {
+          id: 'node-avengers',
+          title: 'Avengers Protocol',
+          tag: 'Hybrid • Sovereign Relay',
+          url: 'https://ragesband1.github.io/avengers/',
+          mode: 'auto',
+          createdAt: new Date().toISOString(),
+        },
+      ];
+
+      function safeReadStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (err) {
+          console.warn('Storage read fallback:', key, err);
+          return fallback;
+        }
+      }
+
+      function safeWriteStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          console.warn('Storage write error:', key, err);
+        }
+      }
+
+      let activeNodes = safeReadStorage(STORAGE_KEY_ACTIVE, null);
+      if (!Array.isArray(activeNodes) || activeNodes.length === 0) {
+        activeNodes = DEFAULT_NODES.slice();
+        safeWriteStorage(STORAGE_KEY_ACTIVE, activeNodes);
+      }
+
+      let vaultNodes = safeReadStorage(STORAGE_KEY_VAULT, []);
+      let auditLogs = safeReadStorage(STORAGE_KEY_AUDIT, []);
+
+      function recordAudit(action, title, detail) {
+        const entry = {
+          id: 'log-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          time: new Date().toLocaleString(),
+          action,
+          title,
+          detail,
+        };
+        auditLogs.unshift(entry);
+        auditLogs = auditLogs.slice(0, 80);
+        safeWriteStorage(STORAGE_KEY_AUDIT, auditLogs);
+      }
+
+      function setStatus(msg) {
+        const el = document.getElementById('statusToast');
+        if (el) el.textContent = msg;
+      }
+
+      // =========================================================================
+      // 2. HYBRID PORTAL ROUTING ENGINE (Iframe vs Floating Popup)
+      // =========================================================================
+      let activePopupRef = null;
+      let currentPortalNode = null;
+
+      function resolveRoute(node) {
+        if (node.mode === 'iframe') return 'iframe';
+        if (node.mode === 'popup') return 'popup';
+        try {
+          const host = new URL(node.url).hostname.toLowerCase();
+          if (host.endsWith('github.io')) return 'iframe';
+        } catch (_) {
+          // Fallback to popup if URL parsing fails
+        }
+        return 'popup';
+      }
+
+      function openPopupWindow(node) {
+        currentPortalNode = node;
+        const features = 'width=1080,height=720,resizable=yes,scrollbars=yes,noopener=yes';
+        let opened = false;
+        try {
+          const win = window.open(node.url, 'DoomsdayFloatingPopup', features);
+          if (win) {
+            activePopupRef = win;
+            opened = true;
+            win.focus();
+          }
+        } catch (err) {
+          console.warn('Popup open error:', err);
+        }
+
+        const dock = document.getElementById('miniBrowserDock');
+        document.getElementById('dockTitle').textContent = node.title;
+        document.getElementById('dockUrl').textContent = node.url;
+        document.getElementById('dockNotice').innerHTML = opened
+          ? 'Floating Popup Window launched via <code>window.open()</code>. Control card remains active in-page.'
+          : 'Popup may have been blocked by browser settings. Click <strong>Focus</strong> or allow popups for this site.';
+        dock.classList.remove('hidden');
+
+        playPortalSfx();
+        speakPersona(`Opening ${node.title} in Floating Popup Browser Mode.`);
+        recordAudit('POPUP_ROUTE', node.title, node.url);
+        setStatus(`Popup Routed: ${node.title} (${node.url})`);
+      }
+
+      function openIframeModal(node) {
+        currentPortalNode = node;
+        const modal = document.getElementById('iframeModal');
+        const iframe = document.getElementById('portalIframe');
+        document.getElementById('iframeModalTitle').textContent = node.title;
+        document.getElementById('iframeModalUrl').textContent = node.url;
+        iframe.src = node.url;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        playPortalSfx();
+        speakPersona(`Loading ${node.title} inside In-Page Iframe Portal.`);
+        recordAudit('IFRAME_ROUTE', node.title, node.url);
+        setStatus(`Iframe Routed: ${node.title} (${node.url})`);
+      }
+
+      function launchPortalNode(node) {
+        const route = resolveRoute(node);
+        if (route === 'iframe') {
+          openIframeModal(node);
+        } else {
+          openPopupWindow(node);
+        }
+      }
+
+      // =========================================================================
+      // 3. WEB AUDIO API PROCEDURAL SFX & SYNTH MUSIC
+      // =========================================================================
+      let audioCtx = null;
+      let musicInterval = null;
+      let musicOn = false;
+
+      function ensureAudioCtx() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playPortalSfx() {
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.25);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.46);
+      }
+
+      function playDoomBassSfx() {
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(110, now);
+        osc.frequency.exponentialRampToValueAtTime(36, now + 0.7);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.78);
+      }
+
+      function playAuraSfx() {
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [330, 495, 660].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.05);
+          gain.gain.setValueAtTime(0.04, now + idx * 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now + idx * 0.05);
+          osc.stop(now + 0.7);
+        });
+      }
+
+      function toggleSynthMusic() {
+        const btn = document.getElementById('btnMusicToggle');
+        if (!musicOn) {
+          ensureAudioCtx();
+          const notes = [110, 130.81, 146.83, 164.81, 196, 146.83];
+          let step = 0;
+          musicInterval = setInterval(() => {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(notes[step % notes.length], now);
+            gain.gain.setValueAtTime(0.035, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+            osc.connect(gain).connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.44);
+            step++;
+          }, 480);
+          musicOn = true;
+          btn.textContent = '♪ Synth Music: ON';
+          setStatus('Doomsday Synth Music enabled.');
+        } else {
+          clearInterval(musicInterval);
+          musicInterval = null;
+          musicOn = false;
+          btn.textContent = '♪ Synth Music: OFF';
+          setStatus('Synth Music paused.');
+        }
+      }
+
+      // =========================================================================
+      // 4. WEB SPEECH API — MIXED ASIAN DOOMSDAY AVENGERS AI VOICE
+      // =========================================================================
+      const PERSONA_TUNING = {
+        'doom-tokyo': { pitch: 0.72, rate: 0.94, langHint: ['ja', 'en'] },
+        'valkyrie-seoul': { pitch: 1.18, rate: 1.06, langHint: ['ko', 'en'] },
+        'manila-oracle': { pitch: 1.02, rate: 0.98, langHint: ['fil', 'tl', 'en'] },
+        'shang-nexus': { pitch: 0.92, rate: 0.96, langHint: ['zh', 'en'] },
+      };
+
+      function populateVoices() {
+        const select = document.getElementById('voiceSelect');
+        const badge = document.getElementById('voiceSupportBadge');
+        if (!('speechSynthesis' in window)) {
+          badge.textContent = 'Fallback Mode';
+          select.innerHTML = '<option value="">Browser Speech Unavailable</option>';
+          return;
+        }
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices.length) return;
+        select.innerHTML = voices
+          .map((v, i) => `<option value="${i}">${v.name} (${v.lang})</option>`)
+          .join('');
+      }
+
+      function speakPersona(customText) {
+        playAuraSfx();
+        const text = (customText || document.getElementById('voiceText').value || '').trim();
+        if (!text) return;
+        if (!('speechSynthesis' in window)) {
+          setStatus('Voice fallback: ' + text);
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const personaKey = document.getElementById('voicePersona').value;
+        const tune = PERSONA_TUNING[personaKey] || PERSONA_TUNING['doom-tokyo'];
+        utter.pitch = tune.pitch;
+        utter.rate = tune.rate;
+
+        const voices = window.speechSynthesis.getVoices();
+        const idx = parseInt(document.getElementById('voiceSelect').value, 10);
+        if (!Number.isNaN(idx) && voices[idx]) {
+          utter.voice = voices[idx];
+        } else {
+          const match = voices.find((v) => tune.langHint.some((h) => v.lang.toLowerCase().includes(h)));
+          if (match) utter.voice = match;
+        }
+        window.speechSynthesis.speak(utter);
+      }
+
+      if ('speechSynthesis' in window) {
+        populateVoices();
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+
+      // =========================================================================
+      // 5. MUTANT FERRIS WHEEL 3D CAROUSEL
+      // =========================================================================
+      let wheelAngle = 0;
+      let autoOrbit = true;
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragStartAngle = 0;
+
+      function renderWheel() {
+        const cardsContainer = document.getElementById('wheelCards');
+        const spokesContainer = document.getElementById('wheelSpokes');
+        const ring = document.getElementById('wheelRing');
+        const angleLabel = document.getElementById('wheelAngleLabel');
+
+        const count = Math.max(activeNodes.length, 1);
+        const radiusX = window.innerWidth < 640 ? 130 : 235;
+        const radiusY = window.innerWidth < 640 ? 120 : 178;
+
+        ring.style.transform = `rotate(${wheelAngle}deg)`;
+        angleLabel.textContent = `${Math.round(((wheelAngle % 360) + 360) % 360)}°`;
+
+        spokesContainer.innerHTML = activeNodes
+          .map((_, idx) => {
+            const deg = (360 / count) * idx + wheelAngle;
+            return `<div class="wheel-spoke" style="transform: rotate(${deg}deg);"></div>`;
+          })
+          .join('');
+
+        cardsContainer.innerHTML = activeNodes
+          .map((node, idx) => {
+            const rad = (((360 / count) * idx + wheelAngle) * Math.PI) / 180;
+            const x = Math.cos(rad) * radiusX;
+            const y = Math.sin(rad) * radiusY;
+            const depth = (Math.sin(rad) + 1) / 2; // 0 = back, 1 = front
+            const scale = 0.68 + depth * 0.42;
+            const zIndex = Math.round(10 + depth * 30);
+            const isFront = depth > 0.82;
+            const route = resolveRoute(node);
+
+            return `
+              <div class="ferris-card ${isFront ? 'is-front' : ''}"
+                   data-node-id="${node.id}"
+                   style="transform: translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(2)}); z-index: ${zIndex}; opacity: ${(0.45 + depth * 0.55).toFixed(2)};">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded-full ${route === 'iframe' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/40'}">
+                    ${route.toUpperCase()}
+                  </span>
+                  <span class="font-mono text-[10px] text-slate-400">#${idx + 1}</span>
+                </div>
+                <div class="font-display font-bold text-sm text-white truncate">${escapeHtml(node.title)}</div>
+                <div class="text-[11px] text-cyan-300 truncate mb-2">${escapeHtml(node.url)}</div>
+                <div class="flex items-center justify-between text-[10px] text-slate-400">
+                  <span>${escapeHtml(node.tag || 'Mutant Node')}</span>
+                  <span class="text-emerald-300 font-semibold">Launch →</span>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        cardsContainer.querySelectorAll('.ferris-card').forEach((card) => {
+          card.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (Math.abs(wheelAngle - dragStartAngle) > 18 && isDragging) return;
+            const node = activeNodes.find((n) => n.id === card.dataset.nodeId);
+            if (node) launchPortalNode(node);
+          });
+        });
+      }
+
+      function animateWheel() {
+        if (autoOrbit && !isDragging) {
+          wheelAngle = (wheelAngle + 0.22) % 360;
+          renderWheel();
+        }
+        requestAnimationFrame(animateWheel);
+      }
+
+      const wheelStage = document.getElementById('wheelStage');
+      wheelStage.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        dragStartX = e.clientX;
+        dragStartAngle = wheelAngle;
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const delta = (e.clientX - dragStartX) * 0.45;
+        wheelAngle = dragStartAngle + delta;
+        renderWheel();
+      });
+      window.addEventListener('pointerup', () => {
+        isDragging = false;
+      });
+
+      // =========================================================================
+      // 6. ACTIVE CARDS, SOFT-DELETE (TRASH) & PERMANENT RETRIEVE VAULT
+      // =========================================================================
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function softDeleteNode(id) {
+        const idx = activeNodes.findIndex((n) => n.id === id);
+        if (idx === -1) return;
+        const [removed] = activeNodes.splice(idx, 1);
+        removed.deletedAt = new Date().toISOString();
+        vaultNodes.unshift(removed);
+        safeWriteStorage(STORAGE_KEY_ACTIVE, activeNodes);
+        safeWriteStorage(STORAGE_KEY_VAULT, vaultNodes);
+        recordAudit('SOFT_DELETE', removed.title, 'Moved to Vault (restorable)');
+        playDoomBassSfx();
+        renderAll();
+        setStatus(`Soft-deleted "${removed.title}". Open Vault for Permanent Retrieve.`);
+      }
+
+      function permanentRetrieveNode(id) {
+        const idx = vaultNodes.findIndex((n) => n.id === id);
+        if (idx === -1) return;
+        const [restored] = vaultNodes.splice(idx, 1);
+        delete restored.deletedAt;
+        restored.restoredAt = new Date().toISOString();
+        activeNodes.unshift(restored);
+        safeWriteStorage(STORAGE_KEY_ACTIVE, activeNodes);
+        safeWriteStorage(STORAGE_KEY_VAULT, vaultNodes);
+        recordAudit('PERMANENT_RETRIEVE', restored.title, 'Restored back to Active Wheel');
+        playAuraSfx();
+        renderAll();
+        setStatus(`Permanently retrieved "${restored.title}" back to Active Portal Nodes.`);
+      }
+
+      function renderActiveCards() {
+        const grid = document.getElementById('activeCardsGrid');
+        document.getElementById('activeCountLabel').textContent = String(activeNodes.length);
+        document.getElementById('trashCountBadge').textContent = String(vaultNodes.length);
+
+        if (!activeNodes.length) {
+          grid.innerHTML = '<div class="col-12"><div class="glass-panel p-6 text-center text-slate-400 text-sm">No active portal nodes. Open the <strong>Vault</strong> to permanently retrieve deleted links.</div></div>';
+          return;
+        }
+
+        grid.innerHTML = activeNodes
+          .map((node) => {
+            const route = resolveRoute(node);
+            return `
+              <div class="col-sm-6 col-lg-4">
+                <div class="glass-panel p-5 h-full flex flex-col justify-between glow-hover-2s">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <span class="font-mono text-[11px] px-2.5 py-0.5 rounded-full ${route === 'iframe' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-fuchsia-500/20 text-fuchsia-300'}">
+                        ${route === 'iframe' ? 'In-Page Iframe' : 'Floating Popup'}
+                      </span>
+                      <span class="text-[11px] text-slate-400 font-mono">${escapeHtml(node.tag || 'Portal')}</span>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-white mb-1">${escapeHtml(node.title)}</h3>
+                    <p class="font-mono text-xs text-cyan-300 break-all mb-4">${escapeHtml(node.url)}</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" data-launch="${node.id}" class="btn btn-sm flex-1 rounded-xl bg-emerald-500 text-slate-950 font-semibold text-xs">Launch</button>
+                    <button type="button" data-delete="${node.id}" class="btn btn-sm rounded-xl bg-rose-500/15 text-rose-300 border border-rose-400/40 text-xs">Trash</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        grid.querySelectorAll('[data-launch]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const node = activeNodes.find((n) => n.id === btn.dataset.launch);
+            if (node) launchPortalNode(node);
+          });
+        });
+
+        grid.querySelectorAll('[data-delete]').forEach((btn) => {
+          btn.addEventListener('click', () => softDeleteNode(btn.dataset.delete));
+        });
+      }
+
+      function renderVault() {
+        const list = document.getElementById('vaultList');
+        const auditEl = document.getElementById('auditLogList');
+
+        if (!vaultNodes.length) {
+          list.innerHTML = '<div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 text-slate-400 text-xs">Vault is empty. Soft-deleted links appear here for permanent retrieval.</div>';
+        } else {
+          list.innerHTML = vaultNodes
+            .map(
+              (node) => `
+              <div class="p-3.5 rounded-xl bg-slate-950/80 border border-amber-400/30 flex flex-wrap items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="font-display font-bold text-sm text-white truncate">${escapeHtml(node.title)}</div>
+                  <div class="font-mono text-xs text-cyan-300 truncate">${escapeHtml(node.url)}</div>
+                  <div class="text-[11px] text-slate-400">Deleted: ${node.deletedAt ? new Date(node.deletedAt).toLocaleString() : 'Archived'}</div>
+                </div>
+                <button type="button" data-restore="${node.id}" class="btn btn-sm rounded-xl bg-amber-400 text-slate-950 font-bold text-xs px-3 py-1.5">
+                  ♻ Permanent Retrieve
+                </button>
+              </div>
+            `
+            )
+            .join('');
+
+          list.querySelectorAll('[data-restore]').forEach((btn) => {
+            btn.addEventListener('click', () => permanentRetrieveNode(btn.dataset.restore));
+          });
+        }
+
+        auditEl.innerHTML = auditLogs.length
+          ? auditLogs
+              .map(
+                (log) =>
+                  `<div class="text-slate-300"><span class="text-emerald-400">[${escapeHtml(log.time)}]</span> <strong class="text-cyan-300">${escapeHtml(log.action)}</strong> — ${escapeHtml(log.title)} <span class="text-slate-500">(${escapeHtml(log.detail)})</span></div>`
+              )
+              .join('')
+          : '<div class="text-slate-500">No audit entries yet.</div>';
+      }
+
+      function renderAll() {
+        renderWheel();
+        renderActiveCards();
+        renderVault();
+      }
+
+      // =========================================================================
+      // 7. CLICK-OUTSIDE FIREWORKS ('LUSIS'), LIGHTNING & AURORA CANVAS
+      // =========================================================================
+      const fxCanvas = document.getElementById('fxCanvas');
+      const fxCtx = fxCanvas.getContext('2d');
+      let particles = [];
+      let bolts = [];
+
+      function resizeFxCanvas() {
+        fxCanvas.width = window.innerWidth;
+        fxCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', () => {
+        resizeFxCanvas();
+        renderWheel();
+      });
+      resizeFxCanvas();
+
+      function spawnLusisFireworks(x, y) {
+        const palette = ['#10b981', '#22d3ee', '#d946ef', '#f59e0b', '#f43f5e'];
+        for (let i = 0; i < 34; i++) {
+          const angle = (Math.PI * 2 * i) / 34 + (Math.random() - 0.5) * 0.25;
+          const speed = 2.2 + Math.random() * 5.8;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 1,
+            decay: 0.016 + Math.random() * 0.018,
+            color: palette[i % palette.length],
+          });
+        }
+        // Subtle lightning bolt
+        const segs = [];
+        let cx = x;
+        let cy = Math.max(0, y - 220);
+        for (let s = 0; s < 6; s++) {
+          cx += (Math.random() - 0.5) * 56;
+          cy += 38;
+          segs.push({ x: cx, y: cy });
+        }
+        bolts.push({ segs, alpha: 0.85 });
+      }
+
+      function loopFx() {
+        fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+        // Soft Aurora ribbon across top
+        const grad = fxCtx.createLinearGradient(0, 0, fxCanvas.width, 140);
+        grad.addColorStop(0, 'rgba(16, 185, 129, 0.05)');
+        grad.addColorStop(0.5, 'rgba(34, 211, 238, 0.06)');
+        grad.addColorStop(1, 'rgba(217, 70, 239, 0.05)');
+        fxCtx.fillStyle = grad;
+        fxCtx.fillRect(0, 0, fxCanvas.width, 120);
+
+        particles = particles.filter((p) => p.life > 0);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.08;
+          p.life -= p.decay;
+          fxCtx.globalAlpha = Math.max(0, p.life);
+          fxCtx.fillStyle = p.color;
+          fxCtx.beginPath();
+          fxCtx.arc(p.x, p.y, 2.8, 0, Math.PI * 2);
+          fxCtx.fill();
+        }
+
+        bolts = bolts.filter((b) => b.alpha > 0.02);
+        for (const b of bolts) {
+          fxCtx.globalAlpha = b.alpha;
+          fxCtx.strokeStyle = '#67e8f9';
+          fxCtx.lineWidth = 2;
+          fxCtx.beginPath();
+          b.segs.forEach((pt, idx) => {
+            if (idx === 0) fxCtx.moveTo(pt.x, pt.y);
+            else fxCtx.lineTo(pt.x, pt.y);
+          });
+          fxCtx.stroke();
+          b.alpha *= 0.86;
+        }
+        fxCtx.globalAlpha = 1;
+        requestAnimationFrame(loopFx);
+      }
+      requestAnimationFrame(loopFx);
+
+      // Click-outside fireworks + modal dismissal
+      document.addEventListener('click', (e) => {
+        spawnLusisFireworks(e.clientX, e.clientY);
+
+        const iframeModal = document.getElementById('iframeModal');
+        if (!iframeModal.classList.contains('hidden') && e.target === iframeModal) {
+          closeIframeModal();
+        }
+
+        const vaultModal = document.getElementById('vaultModal');
+        if (!vaultModal.classList.contains('hidden') && e.target === vaultModal) {
+          closeVaultModal();
+        }
+      });
+
+      // =========================================================================
+      // 8. UI EVENT WIRING
+      // =========================================================================
+      function closeIframeModal() {
+        const modal = document.getElementById('iframeModal');
+        document.getElementById('portalIframe').src = 'about:blank';
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function closeVaultModal() {
+        const modal = document.getElementById('vaultModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      document.getElementById('btnCloseIframeModal').addEventListener('click', closeIframeModal);
+      document.getElementById('btnIframeToPopup').addEventListener('click', () => {
+        if (currentPortalNode) {
+          closeIframeModal();
+          openPopupWindow(currentPortalNode);
+        }
+      });
+
+      document.getElementById('btnOpenVault').addEventListener('click', () => {
+        renderVault();
+        const modal = document.getElementById('vaultModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+      document.getElementById('btnCloseVault').addEventListener('click', closeVaultModal);
+
+      document.getElementById('btnWheelPrev').addEventListener('click', () => {
+        wheelAngle -= 60;
+        renderWheel();
+        playPortalSfx();
+      });
+      document.getElementById('btnWheelNext').addEventListener('click', () => {
+        wheelAngle += 60;
+        renderWheel();
+        playPortalSfx();
+      });
+      document.getElementById('btnSpinHero').addEventListener('click', () => {
+        wheelAngle += 180;
+        renderWheel();
+        playAuraSfx();
+        spawnLusisFireworks(window.innerWidth * 0.5, window.innerHeight * 0.45);
+      });
+      document.getElementById('btnWheelAuto').addEventListener('click', (e) => {
+        autoOrbit = !autoOrbit;
+        e.currentTarget.textContent = `Auto-Orbit: ${autoOrbit ? 'ON' : 'OFF'}`;
+      });
+
+      document.getElementById('btnMusicToggle').addEventListener('click', toggleSynthMusic);
+      document.getElementById('btnTestFx').addEventListener('click', () => {
+        spawnLusisFireworks(window.innerWidth * 0.35, window.innerHeight * 0.35);
+        spawnLusisFireworks(window.innerWidth * 0.65, window.innerHeight * 0.4);
+        playAuraSfx();
+      });
+
+      document.getElementById('btnVoiceGreet').addEventListener('click', () => {
+        speakPersona('Doomsday Avengers protocol online. Hybrid Portal Mode ready.');
+      });
+      document.getElementById('btnSpeakVoice').addEventListener('click', () => speakPersona());
+      document.getElementById('btnStopVoice').addEventListener('click', () => {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      });
+      document.getElementById('btnSfxPortal').addEventListener('click', playPortalSfx);
+      document.getElementById('btnSfxDoom').addEventListener('click', playDoomBassSfx);
+
+      document.getElementById('btnRefocusPopup').addEventListener('click', () => {
+        if (currentPortalNode) openPopupWindow(currentPortalNode);
+      });
+      document.getElementById('btnHideDock').addEventListener('click', () => {
+        document.getElementById('miniBrowserDock').classList.add('hidden');
+      });
+      document.getElementById('btnDockSpeak').addEventListener('click', () => {
+        if (currentPortalNode) speakPersona(`Control card active for ${currentPortalNode.title}.`);
+      });
+      document.getElementById('btnDockFireworks').addEventListener('click', () => {
+        spawnLusisFireworks(window.innerWidth - 180, window.innerHeight - 140);
+        playAuraSfx();
+      });
+
+      document.getElementById('addPortalForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('inputTitle').value.trim();
+        const tag = document.getElementById('inputTag').value.trim() || 'Custom Mutant';
+        const url = document.getElementById('inputUrl').value.trim();
+        const mode = document.getElementById('inputMode').value;
+        if (!title || !url) return;
+
+        const newNode = {
+          id: 'node-' + Date.now(),
+          title,
+          tag,
+          url,
+          mode,
+          createdAt: new Date().toISOString(),
+        };
+        activeNodes.unshift(newNode);
+        safeWriteStorage(STORAGE_KEY_ACTIVE, activeNodes);
+        recordAudit('CREATE_NODE', title, `${mode.toUpperCase()} • ${url}`);
+        e.target.reset();
+        playPortalSfx();
+        renderAll();
+        setStatus(`Added "${title}" to Active Nodes & Ferris Wheel.`);
+      });
+
+      // Initial render
+      renderAll();
+      requestAnimationFrame(animateWheel);
+    })();
+  </script>
+</body>
+</html>
